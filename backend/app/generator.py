@@ -126,7 +126,11 @@ def call_groq(
             "GROQ_API_KEY not set. Load it from backend/.env before calling "
             "the generator (the FastAPI app does this on startup)."
         )
-    client = Groq(api_key=api_key)
+    client = Groq(
+        api_key=api_key,
+        timeout=config.GROQ_REQUEST_TIMEOUT_S,
+        max_retries=1,
+    )
     user = (
         "CONTEXT:\n\n"
         f"{context}\n\n"
@@ -142,6 +146,7 @@ def call_groq(
             {"role": "user",   "content": user},
         ],
         temperature=temperature,
-        max_tokens=1024,
+        max_tokens=config.GROQ_MAX_TOKENS,
+        **config.groq_reasoning_kwargs(model_name),
     )
     return (resp.choices[0].message.content or "").strip()
