@@ -6,6 +6,7 @@ The parser and chunker were written before this module and use their own
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 # --------------------------------------------------------------------- paths
@@ -33,8 +34,23 @@ EMBED_MODEL_NAME    = "BAAI/bge-base-en-v1.5"
 # Cross-encoder used in Phase 5 for reranking the top-k retrieved chunks.
 RERANKER_MODEL_NAME = "BAAI/bge-reranker-base"
 
-# Generator (Phase 4). Open-weight Llama 3.3 70B served by Groq.
-GROQ_MODEL_NAME     = "llama-3.3-70b-versatile"
+# Generator (Phase 4). Open-weight GPT-OSS 120B served by Groq.
+# Groq shut down llama-3.3-70b-versatile for free/developer tiers on
+# 2026-08-16. Override with the GROQ_MODEL_NAME env var so the next model
+# retirement is a config change on the host, not a code change.
+GROQ_MODEL_NAME     = os.environ.get("GROQ_MODEL_NAME", "openai/gpt-oss-120b")
+
+# Reasoning models (gpt-oss) spend completion tokens on hidden reasoning
+# before the answer, so they need a bigger budget and a low effort setting.
+GROQ_MAX_TOKENS     = 4096
+GROQ_REQUEST_TIMEOUT_S = 60.0
+
+
+def groq_reasoning_kwargs(model_name: str) -> dict:
+    """Extra chat-completion kwargs for reasoning models; empty otherwise."""
+    if model_name.startswith("openai/gpt-oss"):
+        return {"reasoning_effort": "low", "include_reasoning": False}
+    return {}
 
 # bge-base recommends prefixing *queries* (not documents) with this
 # instruction for short-query-to-long-passage retrieval. Source: model card.

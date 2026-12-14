@@ -49,7 +49,7 @@ unrelated. So **every chunk and every citation carries a `source` field**
                     ├─ cross-encoder rerank (bge-reranker-base)
                     ├─ diversity cap (≤2 parts/section), keep top-7
                     ├─ build grounded context  ("[BNS s.103 — heading] …")
-                    └─ Groq  Llama 3.3 70B  ─► answer + citations + retrieved_sections + no_answer
+                    └─ Groq  GPT-OSS 120B  ─► answer + citations + retrieved_sections + no_answer
                                                    + targeted follow-up questions when facts are ambiguous
 ```
 
@@ -59,7 +59,7 @@ unrelated. So **every chunk and every citation carries a `source` field**
 | Vector DB | ChromaDB, persisted to disk | Open-source, **runs locally**, stores metadata next to vectors |
 | Embeddings | `BAAI/bge-base-en-v1.5` (local) | Strong small English retriever; 768-dim |
 | Reranker | `BAAI/bge-reranker-base` (local) | Cross-encoder — the real retrieval-quality win |
-| LLM | **Llama 3.3 70B** via Groq (`llama-3.3-70b-versatile`) | Open-weight; Groq is very fast |
+| LLM | **GPT-OSS 120B** via Groq (`openai/gpt-oss-120b`) | Open-weight; Groq is very fast. Set `GROQ_MODEL_NAME` to switch models (Llama 3.3 70B was retired by Groq in Aug 2026) |
 | Frontend | React + Vite on Vercel | Premium legal-research chat UI; deploys as a static site |
 | Auth | None | This doesn't need it — time spent on retrieval + evals instead |
 
@@ -193,7 +193,7 @@ for an underspecified fact pattern.
 
 `evals/run_evals.py` scores **35 questions** across four categories against
 the retriever (`retrieval_proxy` mode measures retrieval hit-rate; `--full`
-mode additionally generates answers with Llama 3.3 70B and LLM-judges
+mode additionally generates answers with GPT-OSS 120B and LLM-judges
 correctness). Latest run ([evals/EVAL_RESULTS.md](evals/EVAL_RESULTS.md)):
 
 | Category | Count | Retrieval Hit-Rate | Answer Correctness |
@@ -254,7 +254,7 @@ python evals/run_evals.py --full     # also generates + LLM-judges (uses Groq)
 - **ChromaDB, local & persisted** — satisfies "open-source vector DB running
   locally", stores metadata alongside vectors (so `source`-filtered retrieval
   is a one-liner), and persists to `backend/data/chroma/`.
-- **Groq + Llama 3.3 70B** — open-weight model (requirement), served fast.
+- **Groq + GPT-OSS 120B** — open-weight model (requirement), served fast.
   Temperature 0.1 for faithful, low-variance legal answers.
 - **No authentication** — Option B doesn't require it; the time went into
   retrieval quality and the eval harness instead.

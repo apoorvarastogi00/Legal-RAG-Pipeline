@@ -142,7 +142,10 @@ Reply with exactly YES or NO.
         model=JUDGE_MODEL,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.0,
-        max_tokens=8,
+        # Reasoning models use completion tokens before the verdict, so a
+        # tiny budget would leave the reply empty and mark every answer NO.
+        max_tokens=config.GROQ_MAX_TOKENS,
+        **config.groq_reasoning_kwargs(JUDGE_MODEL),
     )
     verdict = (resp.choices[0].message.content or "").strip().upper()
     return verdict.startswith("YES")
